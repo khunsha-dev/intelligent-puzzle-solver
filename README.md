@@ -38,14 +38,14 @@ This repository implements an end-to-end **Intelligent Puzzle Solver Suite** cov
 ├── src/puzzle_solver/
 │   ├── models.py               # Shared SolverResult, Hint, SearchStep, PuzzleError
 │   ├── cli.py                  # CLI: solve, hint, compare, benchmark, serve
-│   ├── sudoku/                 # Board, LogicEngine, CSP/AC-3, DLX, DPLL SAT
+│   ├── sudoku/                 # Board, LogicEngine, CSP/AC-3, DLX, DPLL SAT, Generator
 │   ├── sliding/                # 8-Puzzle state space, parity check, BFS/IDS/Greedy/A*
 │   ├── nqueens/                # Naive, CSP (MRV+FC), Min-Conflicts
 │   ├── benchmarks/             # Runner + zero-dependency SVG chart generator
 │   └── web/                    # Stdlib HTTP JSON API + interactive Puzzle Solver Studio UI
 ├── data/puzzles/               # Curated Easy, Medium, Hard, Evil & edge-case datasets
 ├── results/                    # Generated benchmark JSON, CSV, report & SVG charts
-├── tests/                      # 36 pytest unit & integration tests
+├── tests/                      # 53 pytest unit & integration tests
 ├── scripts/run_benchmarks.py   # Reproducible benchmark entry point
 └── README.md, AGENTS.md, DECISIONS.md, FLOW.md, AI_USAGE.md, CONTRIBUTING.md, REFLECTION.md
 ```
@@ -80,6 +80,9 @@ python -m puzzle_solver solve sudoku --algo dlx
 # Request a Level-3 explainable logical hint
 python -m puzzle_solver hint --level 3
 
+# Generate a fresh Sudoku with a unique solution (seeded, reproducible)
+python -m puzzle_solver generate --difficulty medium --seed 42
+
 # Compare all algorithms on a single instance
 python -m puzzle_solver compare sudoku
 python -m puzzle_solver compare sliding
@@ -88,6 +91,11 @@ python -m puzzle_solver compare nqueens --input 14
 # Run full benchmark suite & regenerate reports + SVG charts
 python scripts/run_benchmarks.py
 ```
+
+### Puzzle Generator & Solution Counters
+- `generate_sudoku(difficulty, seed)` builds a complete grid, removes clues while keeping the solution unique (checked with the DLX `count_solutions` helper), and grades the result as `easy`, `medium`, or `hard`.
+- `count_nqueens_solutions(n, limit)` counts N-Queens solutions with bitmask backtracking (for example, 92 for N = 8).
+- Web API: `POST /api/sudoku/generate` with `{"difficulty": "medium", "seed": 42}`.
 
 ### Run Automated Tests
 ```bash

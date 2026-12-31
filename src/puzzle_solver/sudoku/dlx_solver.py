@@ -206,3 +206,67 @@ def solve_dlx(grid: Grid, timeout_s: float = 5.0) -> SolverResult:
         timed_out=timed_out,
         extra={"exact_cover_columns": 324},
     )
+
+
+def count_solutions(grid: Grid, limit: int = 2, timeout_s: float = 5.0) -> int:
+    """Count Sudoku solutions with Algorithm X, stopping at `limit` found solutions.
+
+    Use `limit=2` as a fast uniqueness test: a return value of 1 means the board
+    has exactly one solution, while 2 means it has more than one solution.
+    If the search times out, the number of solutions found so far is returned.
+    """
+    if limit < 1:
+        raise ValueError("limit must be a positive integer.")
+    start = time.perf_counter()
+    deadline = start + timeout_s
+    header, _ = _build_matrix(grid)
+    found = 0
+    nodes = 0
+    timed_out = False
+
+    def search() -> bool:
+        """Return True when the global `found` counter reached `limit`."""
+        nonlocal found, nodes, timed_out
+        if nodes & 1023 == 0 and time.perf_counter() > deadline:
+            timed_out = True
+            return True
+        if header.right is header:
+            found += 1
+            return found >= limit
+
+        best_col: _DLXColumn | None = None
+        cur = header.right
+        while cur is not header:
+            if best_col is None or cur.size < best_col.size:
+                best_col = cur
+                if best_col.size == 0:
+                    return False
+                if best_col.size == 1:
+                    break
+            cur = cur.right
+
+        assert best_col is not None
+        _cover(best_col)
+        row = best_col.down
+        while row is not best_col:
+            nodes += 1
+            j = row.right
+            while j is not row:
+                _cover(j.col)
+                j = j.right
+
+            if search():
+                _uncover(best_col)
+                return True
+
+            j = row.left
+            while j is not row:
+                _uncover(j.col)
+                j = j.left
+            row = row.down
+
+        _uncover(best_col)
+        return False
+
+    search()
+    return found

@@ -49,6 +49,20 @@ def test_nqueens_solve_endpoint():
     assert len(resp["solution"]) == 8
 
 
+def test_sudoku_generate_endpoint():
+    status, resp = _dispatch_api(
+        "POST", "/api/sudoku/generate", {"difficulty": "easy", "seed": 11}
+    )
+    assert status == 200
+    assert resp["difficulty"] == "easy"
+    assert resp["seed"] == 11
+    assert resp["clues"] >= 36
+    assert len(resp["puzzle"]) == 9
+
+    status, _ = _dispatch_api("POST", "/api/sudoku/generate", {"difficulty": "impossible"})
+    assert status == 400
+
+
 def test_bad_endpoint_returns_404():
     status, _ = _dispatch_api("GET", "/api/nope", {})
     assert status == 404

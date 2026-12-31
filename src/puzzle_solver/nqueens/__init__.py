@@ -2,6 +2,7 @@
 
 from .solver import (
     SOLVERS,
+    count_nqueens_solutions,
     is_valid_nqueens,
     solve_min_conflicts,
     solve_nqueens_csp,
@@ -10,6 +11,7 @@ from .solver import (
 
 __all__ = [
     "SOLVERS",
+    "count_nqueens_solutions",
     "is_valid_nqueens",
     "solve_min_conflicts",
     "solve_nqueens_csp",

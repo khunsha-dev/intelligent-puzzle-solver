@@ -14,8 +14,10 @@ from .nqueens import SOLVERS as NQUEENS_SOLVERS
 from .sliding import SOLVERS as SLIDING_SOLVERS
 from .sudoku import (
     SOLVERS as SUDOKU_SOLVERS,
+    DIFFICULTIES,
     explain_next_hint,
     format_grid,
+    generate_sudoku,
     parse_grid,
 )
 from .web import serve
@@ -98,6 +100,22 @@ def _cmd_hint(args: argparse.Namespace) -> int:
         print(f"Explanation: {hint.explanation}")
         if hint.eliminations:
             print(f"Eliminates:  {hint.eliminations}")
+    return 0
+
+
+def _cmd_generate(args: argparse.Namespace) -> int:
+    result = generate_sudoku(args.difficulty, seed=args.seed)
+    if args.json:
+        print(json.dumps(result, indent=2))
+        return 0
+    print(
+        f"Difficulty: {result['difficulty']} | Clues: {result['clues']} | "
+        f"Seed: {result['seed']} | Logic-solvable: {result['logic_solvable']}"
+    )
+    print("\nPuzzle:")
+    print(format_grid(result["puzzle"]))
+    print("\nSolution:")
+    print(format_grid(result["solution"]))
     return 0
 
 
@@ -184,6 +202,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_hint.add_argument("--level", type=int, choices=[1, 2, 3], default=3, help="Hint verbosity level (1=focus, 2=rule, 3=value+proof).")
     p_hint.add_argument("--json", action="store_true", help="Output structured JSON.")
     p_hint.set_defaults(func=_cmd_hint)
+
+    p_gen = sub.add_parser("generate", help="Generate a Sudoku puzzle with a unique solution.")
+    p_gen.add_argument("--difficulty", choices=list(DIFFICULTIES), default="medium", help="Target difficulty (default: medium).")
+    p_gen.add_argument("--seed", type=int, default=None, help="Random seed for reproducible puzzles.")
+    p_gen.add_argument("--json", action="store_true", help="Output structured JSON.")
+    p_gen.set_defaults(func=_cmd_generate)
 
     p_cmp = sub.add_parser("compare", help="Compare every algorithm on a single instance.")
     p_cmp.add_argument("puzzle", choices=["sudoku", "sliding", "nqueens"])

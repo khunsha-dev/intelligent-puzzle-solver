@@ -244,6 +244,47 @@ def solve_min_conflicts(
     )
 
 
+def count_nqueens_solutions(
+    n: int,
+    limit: int | None = None,
+    timeout_s: float = 5.0,
+) -> int:
+    """Count distinct N-Queens solutions using bitmask backtracking.
+
+    Stops early once `limit` solutions are found, which keeps large boards
+    practical for sanity checks (e.g. N=8 has 92 solutions, N=8 with limit=5
+    returns 5). If the search times out, the count found so far is returned.
+    """
+    _validate_n(n)
+    if limit is not None and limit < 1:
+        raise PuzzleError("limit must be a positive integer or None.")
+    deadline = time.perf_counter() + timeout_s
+    full = (1 << n) - 1
+    count = 0
+    nodes = 0
+    timed_out = False
+
+    def search(cols: int, diag1: int, diag2: int) -> None:
+        nonlocal count, nodes, timed_out
+        if timed_out or (limit is not None and count >= limit):
+            return
+        nodes += 1
+        if nodes & 1023 == 0 and time.perf_counter() > deadline:
+            timed_out = True
+            return
+        if cols == full:
+            count += 1
+            return
+        free = full & ~(cols | diag1 | diag2)
+        while free and not (limit is not None and count >= limit):
+            bit = free & -free
+            free -= bit
+            search(cols | bit, (diag1 | bit) << 1, (diag2 | bit) >> 1)
+
+    search(0, 0, 0)
+    return count
+
+
 SOLVERS = {
     "naive": solve_nqueens_naive,
     "csp": solve_nqueens_csp,

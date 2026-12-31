@@ -26,4 +26,4 @@
 2. **CDCL & Two-Watched Literals for SAT:** Upgrade `sat_solver.py` to support watched literals and learned conflict clauses, or add an optional `python-sat` comparison backend.
 3. **IDA\* & Pattern Databases for 15-Puzzle:** Enable fast optimal solving on 4×4 sliding puzzles.
 4. **Additional CSP Puzzles:** Extend the suite with Kakuro, KenKen, or Graph Coloring using the same generic `SolverResult` & AC-3 framework.
-5. **Sudoku Generator with Controlled Difficulty:** Generate unique-solution boards graded by the highest `LogicEngine` rule required to solve them.
+5. **Sudoku Generator with Controlled Difficulty:** Generate unique-solution boards graded by the highest `LogicEngine` rule required to solve them. **Implemented** in `src/puzzle_solver/sudoku/generator.py` (`generate_sudoku`): clues are removed one by one while the DLX `count_solutions` helper confirms a unique solution, and boards are graded by clue count with a `logic_solvable` flag from the `LogicEngine`.

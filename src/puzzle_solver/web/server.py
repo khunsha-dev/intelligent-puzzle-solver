@@ -19,6 +19,7 @@ from ..sliding import SOLVERS as SLIDING_SOLVERS, is_solvable
 from ..sudoku import (
     SOLVERS as SUDOKU_SOLVERS,
     explain_next_hint,
+    generate_sudoku,
     parse_grid,
 )
 from ..sudoku.board import compute_candidates, find_conflicts
@@ -73,6 +74,13 @@ def _dispatch_api(method: str, path: str, body: dict[str, Any]) -> tuple[int, di
             if hint is None:
                 return HTTPStatus.OK, {"hint": None, "message": "Board is complete or unsolvable."}
             return HTTPStatus.OK, {"hint": hint.to_dict()}
+
+        if method == "POST" and path == "/api/sudoku/generate":
+            difficulty = str(body.get("difficulty", "medium"))
+            raw_seed = body.get("seed")
+            seed = int(raw_seed) if raw_seed is not None else None
+            result = generate_sudoku(difficulty, seed=seed)
+            return HTTPStatus.OK, result
 
         if method == "POST" and path == "/api/sudoku/validate":
             raw = body["grid"]

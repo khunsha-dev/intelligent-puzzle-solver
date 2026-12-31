@@ -4,6 +4,7 @@ import pytest
 
 from puzzle_solver.models import PuzzleError
 from puzzle_solver.nqueens import (
+    count_nqueens_solutions,
     is_valid_nqueens,
     solve_min_conflicts,
     solve_nqueens_csp,
@@ -36,3 +37,19 @@ def test_nqueens_csp_scales_to_20():
 def test_invalid_n_raises():
     with pytest.raises(PuzzleError):
         solve_nqueens_csp(0)
+
+
+def test_nqueens_solution_counts_match_known_values():
+    assert count_nqueens_solutions(1) == 1
+    assert count_nqueens_solutions(4) == 2
+    assert count_nqueens_solutions(6) == 4
+    assert count_nqueens_solutions(8) == 92
+
+
+def test_nqueens_solution_counter_respects_limit():
+    assert count_nqueens_solutions(8, limit=5) == 5
+
+
+def test_nqueens_solution_counter_rejects_bad_limit():
+    with pytest.raises(PuzzleError):
+        count_nqueens_solutions(8, limit=0)
